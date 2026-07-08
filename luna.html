@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#7c5cbf">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Luna 🌙</title>
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="%237c5cbf"/><text x="50" y="66" font-size="52" text-anchor="middle">🌙</text></svg>'>
+<script>
+// inline web-app manifest (keeps everything in one file)
+addEventListener('DOMContentLoaded',()=>{
+  const icon='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="#7c5cbf"/><text x="50" y="66" font-size="52" text-anchor="middle">🌙</text></svg>');
+  const manifest={name:'Luna',short_name:'Luna',display:'standalone',background_color:'#f6f2fb',
+    theme_color:'#7c5cbf',start_url:location.href,icons:[{src:icon,sizes:'any',type:'image/svg+xml'}]};
+  const link=document.createElement('link');
+  link.rel='manifest';
+  link.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(manifest));
+  document.head.appendChild(link);
+});
+</script>
+<style>
+  :root{
+    --bg:#f6f2fb; --card:#ffffff; --purple:#7c5cbf; --purple-deep:#5b3fa0;
+    --lav:#e6dcf7; --lav2:#d4c3f0; --pink:#e88fb8; --pink-soft:#fbe4ef;
+    --text:#3d2f56; --muted:#9a8bb8; --shadow:0 6px 20px rgba(124,92,191,.14);
+    --radius:22px;
+  }
+  body.dark{
+    --bg:#221a35; --card:#2c2244; --purple:#9d7ce0; --purple-deep:#c9b3f0;
+    --lav:#3a2d5c; --lav2:#4b3a75; --pink:#d76fa5; --pink-soft:#4a2c44;
+    --text:#e8dff8; --muted:#9c8cc0; --shadow:0 6px 20px rgba(0,0,0,.35);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    font-family:-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:linear-gradient(170deg,#f3ecfc 0%,#f8f3f9 55%,#fdf1f7 100%);
+    color:var(--text); min-height:100vh; padding-bottom:90px;
+  }
+  body.dark{background:linear-gradient(170deg,#1c1530 0%,#241b3a 55%,#2b1c38 100%)}
+  body.dark .day.dim{color:#584a7d}
+  body.dark footer{background:linear-gradient(transparent,#241b3a 40%)}
+  body.dark .status{background:linear-gradient(135deg,#5b3fa0 0%,#7c5cbf 60%,#b0568a 130%)}
+  body.dark .hist .len{color:#f0a8cd}
+  .iconbtn{
+    border:none; background:var(--lav); color:var(--purple-deep); width:38px; height:38px;
+    border-radius:50%; font-size:17px; cursor:pointer; margin-left:8px;
+  }
+  header{
+    padding:26px 22px 14px; display:flex; align-items:center; justify-content:space-between;
+  }
+  header h1{font-size:26px; color:var(--purple-deep); letter-spacing:.5px}
+  header .moon{font-size:26px; animation:float 4s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+  .card,.status,.btn{animation:rise .5s ease both}
+  .card:nth-of-type(2){animation-delay:.06s}.card:nth-of-type(3){animation-delay:.12s}
+  .card:nth-of-type(4){animation-delay:.18s}.card:nth-of-type(5){animation-delay:.24s}
+  .day{transition:transform .12s}
+  .day:active{transform:scale(1.25)}
+  .chip,.mood{transition:transform .1s,background .15s}
+  .chip:active,.mood:active{transform:scale(.9)}
+  @keyframes petal{
+    0%{opacity:1;transform:translate(0,0) scale(.6) rotate(0)}
+    100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.3) rotate(var(--rot))}
+  }
+  .petal{position:fixed;z-index:60;pointer-events:none;font-size:22px;animation:petal 1s ease-out forwards}
+  @keyframes twinkle{0%,100%{opacity:.2}50%{opacity:.9}}
+  #lock .star{position:absolute;color:#fff;animation:twinkle 2.4s ease-in-out infinite;pointer-events:none}
+
+  .wrap{padding:0 16px; max-width:480px; margin:0 auto}
+
+  /* status card */
+  .status{
+    background:linear-gradient(135deg,var(--purple) 0%,#9d7ce0 60%,var(--pink) 130%);
+    color:#fff; border-radius:var(--radius); padding:22px; box-shadow:var(--shadow);
+    text-align:center; margin-bottom:16px; position:relative; overflow:hidden;
+  }
+  .status .big{font-size:34px; font-weight:800; margin:6px 0 2px}
+  .status .sub{opacity:.9; font-size:14px}
+  .status .deco{position:absolute; font-size:60px; opacity:.15; right:-8px; top:-10px}
+  .status .deco2{position:absolute; font-size:44px; opacity:.12; left:-6px; bottom:-10px}
+
+  .btn{
+    display:block; width:100%; border:none; cursor:pointer;
+    background:var(--purple); color:#fff; font-size:17px; font-weight:700;
+    padding:15px; border-radius:18px; box-shadow:var(--shadow); margin-bottom:16px;
+    transition:transform .1s;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn.pinkish{background:var(--pink)}
+
+  .card{
+    background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:18px; margin-bottom:16px;
+  }
+  .card h2{font-size:15px; color:var(--purple-deep); margin-bottom:12px; display:flex; align-items:center; gap:6px}
+
+  /* calendar */
+  .cal-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px}
+  .cal-head b{color:var(--purple-deep); font-size:16px}
+  .cal-head button{
+    border:none; background:var(--lav); color:var(--purple-deep); width:34px; height:34px;
+    border-radius:50%; font-size:17px; cursor:pointer; font-weight:700;
+  }
+  .grid{display:grid; grid-template-columns:repeat(7,1fr); gap:4px; text-align:center}
+  .dow{font-size:11px; color:var(--muted); font-weight:700; padding:4px 0}
+  .day{
+    aspect-ratio:1; display:flex; align-items:center; justify-content:center;
+    border-radius:50%; font-size:14px; position:relative; cursor:pointer; border:2px solid transparent;
+  }
+  .day.dim{color:#cfc4e4}
+  .day.today{border-color:var(--purple)}
+  .day.period{background:var(--pink); color:#fff; font-weight:700}
+  .day.predicted{background:var(--pink-soft); color:#c4548f}
+  .day.fertile{background:var(--lav); color:var(--purple-deep)}
+  .day.ovul{background:var(--lav2); color:var(--purple-deep); font-weight:800}
+  .legend{display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; font-size:11.5px; color:var(--muted)}
+  .legend span{display:flex; align-items:center; gap:5px}
+  .dot{width:11px; height:11px; border-radius:50%}
+
+  /* stats */
+  .stats{display:flex; gap:10px}
+  .stat{flex:1; background:var(--lav); border-radius:16px; padding:12px; text-align:center}
+  .stat .n{font-size:22px; font-weight:800; color:var(--purple-deep)}
+  .stat .l{font-size:11px; color:var(--muted); margin-top:2px}
+
+  /* history */
+  .hist{list-style:none}
+  .hist li{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:10px 4px; border-bottom:1px dashed var(--lav2); font-size:14px;
+  }
+  .hist li:last-child{border-bottom:none}
+  .hist .len{background:var(--pink-soft); color:#c4548f; padding:3px 10px; border-radius:12px; font-size:12px; font-weight:700}
+  .hist .del{border:none; background:none; color:var(--muted); font-size:16px; cursor:pointer; margin-left:8px}
+  .empty{color:var(--muted); font-size:13.5px; text-align:center; padding:10px}
+
+  .day .mark{position:absolute; bottom:2px; left:50%; transform:translateX(-50%);
+    width:5px; height:5px; border-radius:50%; background:var(--purple)}
+  .day.period .mark{background:#fff}
+
+  /* bottom sheet */
+  .overlay{position:fixed; inset:0; background:rgba(61,47,86,.35); display:none; z-index:9}
+  .overlay.show{display:block}
+  .sheet{
+    position:fixed; left:0; right:0; bottom:-100%; z-index:10; max-width:480px; margin:0 auto;
+    background:var(--card); border-radius:26px 26px 0 0; padding:20px 20px 28px;
+    box-shadow:0 -8px 30px rgba(124,92,191,.25); transition:bottom .25s ease;
+    max-height:82vh; overflow-y:auto;
+  }
+  .sheet.show{bottom:0}
+  .sheet h3{color:var(--purple-deep); font-size:17px; margin-bottom:14px; text-align:center}
+  .sheet .sec{font-size:12.5px; font-weight:700; color:var(--muted); margin:14px 0 8px; text-transform:uppercase; letter-spacing:.5px}
+  .chips{display:flex; flex-wrap:wrap; gap:8px}
+  .chip{
+    border:1.5px solid var(--lav2); background:var(--bg); color:var(--text);
+    padding:8px 13px; border-radius:20px; font-size:13.5px; cursor:pointer;
+  }
+  .chip.on{background:var(--purple); border-color:var(--purple); color:#fff; font-weight:700}
+  .chip.pink.on{background:var(--pink); border-color:var(--pink)}
+  .moods{display:flex; justify-content:space-between; gap:6px}
+  .mood{
+    flex:1; font-size:24px; padding:8px 0; text-align:center; border-radius:14px;
+    background:var(--bg); border:1.5px solid transparent; cursor:pointer;
+  }
+  .mood.on{background:var(--lav); border-color:var(--purple)}
+  .sheet textarea{
+    width:100%; border:1.5px solid var(--lav2); border-radius:14px; padding:10px;
+    font-size:14px; font-family:inherit; resize:none; height:64px; background:var(--bg); color:var(--text);
+  }
+  .sheet .row{display:flex; gap:10px; margin-top:16px}
+  .sheet .row .btn{margin-bottom:0}
+  .btn.ghost{background:var(--lav); color:var(--purple-deep); box-shadow:none}
+
+  footer{
+    position:fixed; bottom:0; left:0; right:0; text-align:center;
+    padding:12px; font-size:11.5px; color:var(--muted);
+    background:linear-gradient(transparent, #f8f3f9 40%);
+  }
+
+  /* lock screen */
+  #lock{
+    position:fixed; inset:0; z-index:50; display:none; flex-direction:column;
+    align-items:center; justify-content:center; gap:16px;
+    background:linear-gradient(160deg,#3a2d5c,#5b3fa0 60%,#7c5cbf);
+    color:#fff; text-align:center; padding:24px;
+  }
+  #lock.show{display:flex}
+  #lock .lockmoon{font-size:52px; animation:float 4s ease-in-out infinite}
+  #lock input{
+    font-size:28px; letter-spacing:14px; text-align:center; width:220px;
+    border:none; border-radius:16px; padding:12px; background:rgba(255,255,255,.15); color:#fff;
+  }
+  #lock input:focus{outline:2px solid rgba(255,255,255,.5)}
+  #lock button{
+    border:none; background:#fff; color:var(--purple-deep); font-weight:800; font-size:16px;
+    padding:13px 44px; border-radius:18px; cursor:pointer;
+  }
+  #lock .err{color:#ffd3e6; font-size:13.5px; min-height:18px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Luna</h1>
+  <div>
+    <span class="moon">🌙✨</span>
+    <button class="iconbtn" id="themeBtn" onclick="toggleTheme()" title="dark mode">🌗</button>
+  </div>
+</header>
+<div class="wrap">
+
+  <div class="status" id="status">
+    <span class="deco">🌸</span><span class="deco2">💜</span>
+    <div class="sub" id="statusTop">Welcome!</div>
+    <div class="big" id="statusBig">—</div>
+    <div class="sub" id="statusSub"></div>
+  </div>
+
+  <button class="btn" id="mainBtn" onclick="toggleFlow()">🌸 My period started</button>
+
+  <div class="card">
+    <div class="cal-head">
+      <button onclick="shiftMonth(-1)">‹</button>
+      <b id="calTitle"></b>
+      <button onclick="shiftMonth(1)">›</button>
+    </div>
+    <div class="grid" id="calGrid"></div>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--pink)"></i>Period</span>
+      <span><i class="dot" style="background:var(--pink-soft)"></i>Predicted</span>
+      <span><i class="dot" style="background:var(--lav)"></i>Fertile</span>
+      <span><i class="dot" style="background:var(--lav2)"></i>Ovulation</span>
+    </div>
+    <div style="font-size:11px;color:var(--muted);margin-top:8px">
+      Predictions are estimates from your own history — the fertile window is approximate and not reliable as contraception.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>💜 Your cycle</h2>
+    <div class="stats">
+      <div class="stat"><div class="n" id="avgCycle">—</div><div class="l">avg cycle (days)</div></div>
+      <div class="stat"><div class="n" id="avgPeriod">—</div><div class="l">avg period (days)</div></div>
+      <div class="stat"><div class="n" id="cycleCount">0</div><div class="l">cycles logged</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🌷 History</h2>
+    <ul class="hist" id="histList"></ul>
+  </div>
+
+  <div class="card">
+    <h2>🔒 Privacy & backup</h2>
+    <button class="btn ghost" id="pinBtn" onclick="pinSettings()">Set a PIN lock</button>
+    <div style="display:flex;gap:10px">
+      <button class="btn ghost" style="margin-bottom:0" onclick="exportBackup()">⬇️ Export backup</button>
+      <button class="btn ghost" style="margin-bottom:0" onclick="document.getElementById('importFile').click()">⬆️ Import</button>
+    </div>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(this)">
+  </div>
+
+  <div class="card">
+    <h2>✨ How are you today?</h2>
+    <button class="btn ghost" style="margin-bottom:0" onclick="openSheet(todayIso())">Log symptoms & mood</button>
+  </div>
+
+</div>
+
+<div class="overlay" id="overlay" onclick="closeSheet()"></div>
+<div class="sheet" id="sheet">
+  <h3 id="sheetTitle"></h3>
+  <div class="sec">Flow</div>
+  <div class="chips" id="flowChips"></div>
+  <div class="sec">Symptoms</div>
+  <div class="chips" id="symChips"></div>
+  <div class="sec">Mood</div>
+  <div class="moods" id="moodRow"></div>
+  <div class="sec">Notes</div>
+  <textarea id="noteBox" placeholder="Anything you want to remember… 💜"></textarea>
+  <div class="row">
+    <button class="btn ghost" onclick="closeSheet()">Cancel</button>
+    <button class="btn" onclick="saveLog()">Save 💜</button>
+  </div>
+</div>
+
+<footer>All data stays on this phone only 🔒 nothing is ever uploaded</footer>
+
+<div id="lock">
+  <div class="lockmoon">🌙</div>
+  <h2 style="font-weight:800">Luna is locked</h2>
+  <div style="opacity:.85;font-size:14px">Enter your PIN, my fairy 💜</div>
+  <input id="pinIn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off">
+  <div class="err" id="pinErr"></div>
+  <button onclick="tryUnlock()">Unlock</button>
+</div>
+
+<script>
+const KEY='luna_data_v1';       // plain data (no PIN)
+const EKEY='luna_enc_v1';       // encrypted data (PIN set)
+const TKEY='luna_theme';
+const DAY=86400000;
+let state={periods:[],logs:{}};
+let cryptoKey=null;             // AES key when PIN is active
+let view=new Date(); view.setDate(1);
+
+/* ---- encryption (PBKDF2 + AES-GCM, all on-device) ---- */
+const enc=new TextEncoder(), dec=new TextDecoder();
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a)));
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function deriveKey(pin,salt){
+  const base=await crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},
+    base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function encryptState(){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},cryptoKey,enc.encode(JSON.stringify(state)));
+  const blob=JSON.parse(localStorage.getItem(EKEY));
+  blob.iv=b64(iv); blob.ct=b64(ct);
+  localStorage.setItem(EKEY,JSON.stringify(blob));
+}
+function save(){
+  if(cryptoKey){encryptState();}
+  else localStorage.setItem(KEY,JSON.stringify(state));
+}
+function normalize(d){d=d||{};d.periods=d.periods||[];d.logs=d.logs||{};return d}
+
+async function setPin(pin){
+  const salt=crypto.getRandomValues(new Uint8Array(16));
+  cryptoKey=await deriveKey(pin,salt);
+  localStorage.setItem(EKEY,JSON.stringify({salt:b64(salt)}));
+  await encryptState();
+  localStorage.removeItem(KEY);
+  updatePinBtn();
+}
+async function tryUnlock(){
+  const pin=document.getElementById('pinIn').value;
+  const blob=JSON.parse(localStorage.getItem(EKEY));
+  try{
+    const key=await deriveKey(pin,unb64(blob.salt));
+    const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(blob.iv)},key,unb64(blob.ct));
+    state=normalize(JSON.parse(dec.decode(pt)));
+    cryptoKey=key;
+    document.getElementById('lock').classList.remove('show');
+    document.getElementById('pinIn').value='';
+    render(); updatePinBtn();
+  }catch(e){
+    document.getElementById('pinErr').textContent='Wrong PIN, try again 🌸';
+    document.getElementById('pinIn').value='';
+  }
+}
+function pinSettings(){
+  if(cryptoKey){
+    if(confirm('Remove the PIN lock? Data will be stored unencrypted.')){
+      cryptoKey=null; localStorage.removeItem(EKEY); save(); updatePinBtn();
+    }
+  }else{
+    const p1=prompt('Choose a PIN (4–8 digits):');
+    if(!p1||!/^\d{4,8}$/.test(p1)){if(p1!==null)alert('PIN must be 4–8 digits');return;}
+    const p2=prompt('Type it again to confirm:');
+    if(p1!==p2){alert("PINs didn't match");return;}
+    setPin(p1).then(()=>alert('PIN set! 🔒 Luna will ask for it every time she opens.'));
+  }
+}
+function updatePinBtn(){
+  document.getElementById('pinBtn').textContent=cryptoKey?'Remove PIN lock 🔓':'Set a PIN lock 🔒';
+}
+
+/* ---- backup ---- */
+function exportBackup(){
+  const data=JSON.stringify({app:'luna',version:1,exported:todayIso(),data:state},null,2);
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));
+  a.download='luna-backup-'+todayIso()+'.json';
+  a.click(); URL.revokeObjectURL(a.href);
+}
+function importBackup(input){
+  const f=input.files[0]; if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const j=JSON.parse(r.result);
+      if(j.app!=='luna'||!j.data)throw 0;
+      if(!confirm('Replace current data with this backup from '+(j.exported||'?')+'?'))return;
+      state=normalize(j.data); save(); render();
+      alert('Backup restored! 💜');
+    }catch(e){alert("That doesn't look like a Luna backup file 🌸")}
+    input.value='';
+  };
+  r.readAsText(f);
+}
+
+/* ---- theme ---- */
+function applyTheme(t){
+  document.body.classList.toggle('dark',t==='dark');
+  document.querySelector('meta[name="theme-color"]').content=t==='dark'?'#241b3a':'#7c5cbf';
+}
+function toggleTheme(){
+  const t=document.body.classList.contains('dark')?'light':'dark';
+  localStorage.setItem(TKEY,t); applyTheme(t);
+}
+
+/* ---- boot ---- */
+function boot(){
+  const saved=localStorage.getItem(TKEY);
+  applyTheme(saved||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+  if(localStorage.getItem(EKEY)){
+    document.getElementById('lock').classList.add('show');
+    sprinkleStars();
+    document.getElementById('pinIn').addEventListener('keydown',e=>{if(e.key==='Enter')tryUnlock();});
+  }else{
+    try{state=normalize(JSON.parse(localStorage.getItem(KEY)))}catch(e){state=normalize()}
+    render(); updatePinBtn();
+  }
+}
+
+// dates as 'YYYY-MM-DD'
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function fromIso(s){const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)}
+function todayIso(){return iso(new Date())}
+function diffDays(a,b){return Math.round((fromIso(b)-fromIso(a))/DAY)}
+function addDays(s,n){const d=fromIso(s);d.setDate(d.getDate()+n);return iso(d)}
+function fmt(s){return fromIso(s).toLocaleDateString(undefined,{month:'short',day:'numeric'})}
+
+function sortedPeriods(){return [...state.periods].sort((x,y)=>x.start<y.start?-1:1)}
+function currentOpen(){return state.periods.find(p=>!p.end)}
+
+function avgCycleLen(){
+  const p=sortedPeriods();
+  if(p.length<2)return 28;
+  let gaps=[];
+  for(let i=1;i<p.length;i++){const g=diffDays(p[i-1].start,p[i].start); if(g>=15&&g<=60)gaps.push(g);}
+  if(!gaps.length)return 28;
+  gaps=gaps.slice(-6);
+  return Math.round(gaps.reduce((a,b)=>a+b)/gaps.length);
+}
+function avgPeriodLen(){
+  const done=sortedPeriods().filter(p=>p.end);
+  if(!done.length)return 5;
+  const lens=done.slice(-6).map(p=>diffDays(p.start,p.end)+1);
+  return Math.round(lens.reduce((a,b)=>a+b)/lens.length);
+}
+function cycleSpread(){
+  // uncertainty (± days) from variability of recent cycles
+  const p=sortedPeriods();
+  let gaps=[];
+  for(let i=1;i<p.length;i++){const g=diffDays(p[i-1].start,p[i].start); if(g>=15&&g<=60)gaps.push(g);}
+  gaps=gaps.slice(-6);
+  if(gaps.length<2)return 3;
+  const m=gaps.reduce((a,b)=>a+b)/gaps.length;
+  const sd=Math.sqrt(gaps.reduce((a,b)=>a+(b-m)*(b-m),0)/gaps.length);
+  return Math.min(7,Math.max(2,Math.round(sd*1.5)));
+}
+function prediction(){
+  const p=sortedPeriods();
+  if(!p.length)return null;
+  const last=p[p.length-1];
+  const cl=avgCycleLen(), pl=avgPeriodLen(), sp=cycleSpread();
+  const nextStart=addDays(last.start,cl);
+  return{
+    nextStart, nextEnd:addDays(nextStart,pl-1), spread:sp,
+    windowStart:addDays(nextStart,-sp), windowEnd:addDays(nextStart,sp),
+    ovul:addDays(nextStart,-14),
+    fertileStart:addDays(nextStart,-19), fertileEnd:addDays(nextStart,-13)
+  };
+}
+
+function toggleFlow(){
+  const open=currentOpen();
+  const t=todayIso();
+  if(open){
+    if(confirm('Mark today as the last day of your period?')){open.end=t; save(); render();}
+  }else{
+    if(state.periods.some(p=>p.end&&t>=p.start&&t<=p.end)){alert('A period is already logged for today 🌸');return;}
+    if(confirm('Log today as day 1 of a new period?')){state.periods.push({start:t}); save(); render();}
+  }
+}
+
+function delPeriod(start){
+  if(confirm('Delete this cycle?')){
+    state.periods=state.periods.filter(p=>p.start!==start); save(); render();
+  }
+}
+
+function shiftMonth(n){view.setMonth(view.getMonth()+n); renderCal();}
+
+function dayClass(s){
+  const open=currentOpen();
+  for(const p of state.periods){
+    const end=p.end||(p===open?todayIso():p.start);
+    if(s>=p.start&&s<=end)return'period';
+  }
+  const pr=prediction();
+  if(pr&&!open){
+    if(s>=pr.nextStart&&s<=pr.nextEnd)return'predicted';
+    if(s===pr.ovul&&s>todayIso())return'ovul';
+    if(s>=pr.fertileStart&&s<=pr.fertileEnd&&s>todayIso())return'fertile';
+  }
+  return'';
+}
+
+function renderCal(){
+  const y=view.getFullYear(),m=view.getMonth();
+  document.getElementById('calTitle').textContent=view.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+  const g=document.getElementById('calGrid');
+  g.innerHTML='';
+  ['S','M','T','W','T','F','S'].forEach(d=>{const e=document.createElement('div');e.className='dow';e.textContent=d;g.appendChild(e);});
+  const first=new Date(y,m,1).getDay();
+  const nDays=new Date(y,m+1,0).getDate();
+  const t=todayIso();
+  for(let i=0;i<first;i++)g.appendChild(document.createElement('div'));
+  for(let d=1;d<=nDays;d++){
+    const s=iso(new Date(y,m,d));
+    const e=document.createElement('div');
+    e.className='day '+dayClass(s)+(s===t?' today':'');
+    e.textContent=d;
+    if(s>t&&!dayClass(s))e.classList.add('dim');
+    if(state.logs[s]){const m=document.createElement('span');m.className='mark';e.appendChild(m);}
+    if(s<=t)e.onclick=()=>openSheet(s);
+    g.appendChild(e);
+  }
+}
+
+function renderStatus(){
+  const top=document.getElementById('statusTop'),big=document.getElementById('statusBig'),sub=document.getElementById('statusSub');
+  const btn=document.getElementById('mainBtn');
+  const open=currentOpen();
+  const pr=prediction();
+  const t=todayIso();
+  if(open){
+    btn.textContent='🌙 My period ended';
+    btn.classList.add('pinkish');
+    const d=diffDays(open.start,t)+1;
+    top.textContent='Period in progress';
+    big.textContent='Day '+d;
+    sub.textContent='Take care of yourself 💜';
+  }else{
+    btn.textContent='🌸 My period started';
+    btn.classList.remove('pinkish');
+    if(!pr){
+      top.textContent='For my Purple Witch';
+      big.textContent='🌸';
+      sub.textContent='Tap the button on your next period day 1 to begin';
+    }else{
+      const dleft=diffDays(t,pr.nextStart);
+      const range=fmt(pr.windowStart)+' – '+fmt(pr.windowEnd);
+      top.textContent='Next period expected';
+      if(dleft>1){big.textContent='~'+dleft+' days';sub.textContent='likely between '+range;}
+      else if(dleft>=0){big.textContent='Any day now';sub.textContent='likely between '+range;}
+      else if(t<=pr.windowEnd){big.textContent='Any day now';sub.textContent='still within the usual window ('+range+')';}
+      else{big.textContent=(-dleft)+' days past estimate';sub.textContent='cycles vary — this is normal 💜';}
+    }
+  }
+}
+
+function renderStats(){
+  const p=sortedPeriods();
+  document.getElementById('cycleCount').textContent=p.length;
+  document.getElementById('avgCycle').textContent=p.length>=2?avgCycleLen():'—';
+  document.getElementById('avgPeriod').textContent=p.some(x=>x.end)?avgPeriodLen():'—';
+}
+
+function renderHist(){
+  const ul=document.getElementById('histList');
+  const p=sortedPeriods().slice().reverse();
+  if(!p.length){ul.innerHTML='<div class="empty">No cycles yet — your history will bloom here 🌷</div>';return;}
+  ul.innerHTML='';
+  p.forEach(x=>{
+    const li=document.createElement('li');
+    const len=x.end?(diffDays(x.start,x.end)+1)+' days':'ongoing';
+    li.innerHTML='<span>'+fmt(x.start)+(x.end?' – '+fmt(x.end):' – …')+'</span>'+
+      '<span><span class="len">'+len+'</span><button class="del" title="delete">✕</button></span>';
+    li.querySelector('.del').onclick=()=>delPeriod(x.start);
+    ul.appendChild(li);
+  });
+}
+
+/* ---- daily logging ---- */
+const FLOWS=['🌸 Light','🌺 Medium','🌹 Heavy'];
+const SYMPTOMS=['Cramps','Headache','Bloating','Fatigue','Tender breasts','Acne','Nausea','Backache','Cravings','Dizziness'];
+const MOODS=['😊','😌','😢','😠','😰','🥱'];
+let sheetDate=null, sel={flow:null,symptoms:[],mood:null};
+
+function openSheet(dateStr){
+  sheetDate=dateStr;
+  const log=state.logs[dateStr]||{};
+  sel={flow:log.flow||null,symptoms:[...(log.symptoms||[])],mood:log.mood||null};
+  document.getElementById('sheetTitle').textContent=
+    (dateStr===todayIso()?'Today':fromIso(dateStr).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'}))+' 🌙';
+  document.getElementById('noteBox').value=log.note||'';
+  buildChips();
+  document.getElementById('overlay').classList.add('show');
+  document.getElementById('sheet').classList.add('show');
+}
+function closeSheet(){
+  document.getElementById('overlay').classList.remove('show');
+  document.getElementById('sheet').classList.remove('show');
+}
+function buildChips(){
+  const f=document.getElementById('flowChips'); f.innerHTML='';
+  FLOWS.forEach(x=>{
+    const c=document.createElement('div');
+    c.className='chip pink'+(sel.flow===x?' on':''); c.textContent=x;
+    c.onclick=()=>{sel.flow=sel.flow===x?null:x; buildChips();};
+    f.appendChild(c);
+  });
+  const sEl=document.getElementById('symChips'); sEl.innerHTML='';
+  SYMPTOMS.forEach(x=>{
+    const c=document.createElement('div');
+    c.className='chip'+(sel.symptoms.includes(x)?' on':''); c.textContent=x;
+    c.onclick=()=>{
+      sel.symptoms.includes(x)?sel.symptoms=sel.symptoms.filter(y=>y!==x):sel.symptoms.push(x);
+      buildChips();
+    };
+    sEl.appendChild(c);
+  });
+  const m=document.getElementById('moodRow'); m.innerHTML='';
+  MOODS.forEach(x=>{
+    const c=document.createElement('div');
+    c.className='mood'+(sel.mood===x?' on':''); c.textContent=x;
+    c.onclick=()=>{sel.mood=sel.mood===x?null:x; buildChips();};
+    m.appendChild(c);
+  });
+}
+function saveLog(){
+  const note=document.getElementById('noteBox').value.trim();
+  const log={};
+  if(sel.flow)log.flow=sel.flow;
+  if(sel.symptoms.length)log.symptoms=sel.symptoms;
+  if(sel.mood)log.mood=sel.mood;
+  if(note)log.note=note;
+  if(Object.keys(log).length)state.logs[sheetDate]=log;
+  else delete state.logs[sheetDate];
+  save(); closeSheet(); render();
+  petalBurst();
+}
+function petalBurst(){
+  const emo=['💜','🌸','✨','🌷'];
+  const cx=innerWidth/2, cy=innerHeight*0.7;
+  for(let i=0;i<10;i++){
+    const p=document.createElement('span');
+    p.className='petal'; p.textContent=emo[i%emo.length];
+    p.style.left=cx+'px'; p.style.top=cy+'px';
+    p.style.setProperty('--dx',(Math.random()*220-110)+'px');
+    p.style.setProperty('--dy',(-60-Math.random()*160)+'px');
+    p.style.setProperty('--rot',(Math.random()*360-180)+'deg');
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),1100);
+  }
+}
+function sprinkleStars(){
+  const lock=document.getElementById('lock');
+  for(let i=0;i<14;i++){
+    const s=document.createElement('span');
+    s.className='star'; s.textContent=Math.random()<.5?'✦':'·';
+    s.style.left=Math.random()*100+'%'; s.style.top=Math.random()*100+'%';
+    s.style.fontSize=(8+Math.random()*10)+'px';
+    s.style.animationDelay=(Math.random()*2.4)+'s';
+    lock.appendChild(s);
+  }
+}
+
+function render(){renderStatus();renderCal();renderStats();renderHist();}
+boot();
+</script>
+</body>
+</html>
+<!-- Luna v1.0 — made with 💜 -->
+
